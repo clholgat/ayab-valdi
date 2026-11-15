@@ -14,7 +14,7 @@ Thank you for your interest in contributing! This project is an experimental por
 git clone https://github.com/clholgat/ayab-valdi.git
 cd ayab-valdi
 
-npm install -g @snap/valdi
+npm install -g @snap/valdi@1.2.1
 valdi dev_setup
 
 ./scripts/ensure-valdi-registry.sh

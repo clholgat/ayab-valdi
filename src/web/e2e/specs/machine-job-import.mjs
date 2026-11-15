@@ -46,7 +46,7 @@ export async function machineJobImportSpec(ctx) {
     );
   }, checkpoint);
 
-  const inputs = await page.$$('input[type="file"]');
+  const inputs = await page.$$('pierce/input[type="file"]');
   assert(inputs.length >= 2, "Expected separate pattern and machine-job pickers");
   await inputs[1].uploadFile(fixturePath);
 
@@ -62,7 +62,7 @@ export async function machineJobImportSpec(ctx) {
   assert(summary.includes("needles 0–3"), `Expected needle bounds, got: ${summary}`);
 
   await waitForA11yId(page, "preview-empty-state", 15000);
-  const dimensions = await page.$('[id="preview-dimensions"]');
+  const dimensions = await page.$('pierce/[id="preview-dimensions"]');
   assert(dimensions === null, "Inspecting a machine job must not replace the raster pattern");
 
   await clickByA11yId(page, "machine-job-resume");

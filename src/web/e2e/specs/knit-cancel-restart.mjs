@@ -48,7 +48,7 @@ export async function knitCancelRestartWebSerialSpec(ctx) {
   await loadDemoPattern(page);
 
   const connectionStatus = await page.$eval(
-    '[id="connection-status"]',
+    'pierce/[id="connection-status"]',
     (el) => el.textContent ?? "",
   );
   assert(

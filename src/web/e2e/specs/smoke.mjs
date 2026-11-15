@@ -14,7 +14,7 @@ export async function smokeSpec(ctx) {
   await waitForA11yId(page, "preview-browse-samples");
 
   const settingsText = await page.$eval(
-    '[id="settings-button"]',
+    'pierce/[id="settings-button"]',
     (el) => el.textContent ?? "",
   );
   assert(settingsText.includes("Settings"), "Settings button should render");

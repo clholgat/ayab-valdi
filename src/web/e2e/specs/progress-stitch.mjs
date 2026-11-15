@@ -20,7 +20,7 @@ export async function progressStitchSpec(ctx) {
   await clickByA11yId(page, "stitch-cell-0");
   await waitForA11yText(page, "progress-stitch-selection", "Selection:", 10000);
   const selection = await page.$eval(
-    '[id="progress-stitch-selection"]',
+    'pierce/[id="progress-stitch-selection"]',
     (el) => el.textContent ?? "",
   );
   assert(selection.includes("stitch"), `Expected stitch selection label, got: ${selection}`);

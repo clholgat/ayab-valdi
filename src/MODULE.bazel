@@ -2,8 +2,8 @@ module(name = "ayab_valdi", version = "0.1")
 
 # Pinned upstream commits (keep in sync with .github/valdi-deps.env).
 # Update with: ./scripts/pin-valdi-deps.sh <valdi-sha> <widgets-sha>
-VALDI_REF = "05cf6677b243eed8d0df577877990c0a454274aa"
-WIDGETS_REF = "eaf2af1682c406abfa87ebf5c87d01dd44e14c9c"
+VALDI_REF = "e90a983749b384ba403c3bcdd40f7d0432404694"
+WIDGETS_REF = "4423acc06bddd5a3304c47cb8a1a3c9811e9e003"
 
 VALDI_URL = "https://github.com/Snapchat/Valdi/archive/{}.tar.gz".format(VALDI_REF)
 VALDI_STRIP_PREFIX = "Valdi-{}".format(VALDI_REF)
@@ -18,8 +18,6 @@ archive_override(
     strip_prefix = VALDI_STRIP_PREFIX,
     patches = [
         "//patches/valdi:0001-Align-libvaldi-LOAD-segments-for-16KB-pages.patch",
-        "//patches/valdi:0002-Allow-bin-files-in-valdi_test-srcs.patch",
-        "//patches/valdi:0003-Support-byte-exact-bin-module-entries-on-web.patch",
     ],
     patch_strip = 1,
 )
@@ -78,10 +76,6 @@ archive_override(
     module_name = "valdi_widgets",
     urls = [WIDGETS_URL],
     strip_prefix = WIDGETS_STRIP_PREFIX,
-    patches = [
-        "//patches/valdi_widgets:0001-Wire-android_mvn-and-platforms-into-widgets-MODULE.patch",
-    ],
-    patch_strip = 1,
 )
 
 valdi_toolchains = use_extension("@valdi//bzl:valdi_toolchains.bzl", "valdi_toolchains")
@@ -93,6 +87,7 @@ register_toolchains("@llvm_toolchain//:all")
 # ANDROID_HOME required. rules_android's own SDK/NDK extensions are overridden
 # to the hermetic repos so their toolchains resolve without an installed SDK.
 bazel_dep(name = "rules_android", version = "0.6.5")
+single_version_override(module_name = "rules_android", version = "0.6.5")
 bazel_dep(name = "rules_android_ndk", version = "0.1.3")
 
 remote_android_extensions = use_extension(
@@ -128,15 +123,13 @@ override_repo(rules_android_ndk_extension, androidndk = "androidndk")
 
 register_toolchains("@androidndk//:all")
 
-# Pin the exact version our .valdi-registry mirror carries pre-patched (its
-# source.json bakes in rules_kotlin_android_sdk.patch etc. automatically) —
-# plain BCR rules_kotlin still references
-# @bazel_tools//tools/android:android_jar (Bazel's legacy native Android SDK
-# provider), which crashes against our Starlark-based hermetic SDK toolchain.
-bazel_dep(name = "rules_kotlin", version = "1.9.0")
-single_version_override(module_name = "rules_kotlin", version = "1.9.0")
+# Pin the exact version used by Valdi main. Our .valdi-registry mirror carries
+# the matching Android integration fixes used by the hermetic SDK toolchain.
+bazel_dep(name = "rules_kotlin", version = "2.3.10")
+single_version_override(module_name = "rules_kotlin", version = "2.3.10")
 
-single_version_override(module_name = "protobuf", version = "27.0")
+single_version_override(module_name = "protobuf", version = "29.3")
+single_version_override(module_name = "abseil-cpp", version = "20250127.0")
 single_version_override(module_name = "rules_apple", version = "4.0.0")
 single_version_override(module_name = "rules_pkg", version = "0.9.1")
 single_version_override(module_name = "zlib", version = "1.3.2")
@@ -167,6 +160,6 @@ use_repo(maven, "serial_mvn")
 # maven.install), which must be mapped into this repo's namespace.
 use_repo(maven, "android_mvn")
 
-bazel_dep(name = "aspect_rules_ts", version = "3.7.0")
+bazel_dep(name = "aspect_rules_ts", version = "3.8.0")
 rules_ts_ext = use_extension("@aspect_rules_ts//ts:extensions.bzl", "ext")
 use_repo(rules_ts_ext, "npm_typescript")

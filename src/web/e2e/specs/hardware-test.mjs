@@ -10,7 +10,18 @@ import {
 async function waitForCommandEnabled(page, id, timeoutMs = 60000) {
   await page.waitForFunction(
     (a11yId) => {
-      const el = document.querySelector(`[id="${a11yId}"]`);
+      const queryDeep = (root) => {
+        const match = root.querySelector(`[id="${a11yId}"]`);
+        if (match) return match;
+        for (const element of root.querySelectorAll("*")) {
+          if (element.shadowRoot) {
+            const nestedMatch = queryDeep(element.shadowRoot);
+            if (nestedMatch) return nestedMatch;
+          }
+        }
+        return null;
+      };
+      const el = queryDeep(document);
       if (!el) {
         return false;
       }

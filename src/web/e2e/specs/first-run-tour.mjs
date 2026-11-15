@@ -1,7 +1,7 @@
 import { assert } from "../helpers/runner.mjs";
 import { clickByA11yId, waitForA11yId } from "../helpers/selectors.mjs";
 
-const sel = (id) => `[id="${id}"]`;
+const sel = (id) => `pierce/[id="${id}"]`;
 
 /**
  * The onboarding tour should show once for a fresh install, then stay
@@ -23,7 +23,20 @@ export async function firstRunTourSpec(ctx) {
 
   await clickByA11yId(page, "onboarding-skip");
   await page.waitForFunction(
-    () => document.querySelector('[id="onboarding-skip"]') == null,
+    () => {
+      const queryDeep = (root) => {
+        const match = root.querySelector('[id="onboarding-skip"]');
+        if (match) return match;
+        for (const element of root.querySelectorAll("*")) {
+          if (element.shadowRoot) {
+            const nestedMatch = queryDeep(element.shadowRoot);
+            if (nestedMatch) return nestedMatch;
+          }
+        }
+        return null;
+      };
+      return queryDeep(document) == null;
+    },
     { timeout: 5000 },
   );
 

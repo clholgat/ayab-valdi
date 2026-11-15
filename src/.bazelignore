@@ -7,6 +7,9 @@ bazel-out
 bazel-src
 bazel-testlogs
 
+# Local mirror used as a Bazel module registry, not a main-workspace package tree.
+.valdi-registry
+
 # Cursor AI skills/rules — not part of the Bazel workspace
 .cursor
 

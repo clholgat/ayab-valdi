@@ -5,6 +5,7 @@ common --registry=https://bcr.bazel.build
 
 common --bes_instance_name=client
 common --enable_platform_specific_config
+common --noincompatible_disallow_empty_glob
 
 # Disable workers for repo fetching to prevent OOM
 common --experimental_worker_for_repo_fetching=off
@@ -65,8 +66,8 @@ build --define=android_standalone_dexing_tool=d8_compat_dx
 build --incremental_dexing
 
 # Disable 3rd party libs warnings
-build --per_file_copt=external/com_google_protobuf/.*\$@-Wno-everything
-build --per_file_copt=external/boringssl/.*\$@-Wno-everything
+build --per_file_copt=external/protobuf[^/]*/.*\$@-Wno-everything
+build --per_file_copt=external/boringssl[^/]*/.*\$@-Wno-everything
 # Hermes headers included from valdi_hermes (COMMON_COMPILE_FLAGS uses -Werror).
 build --per_file_copt=external/valdi~.*/valdi/src/valdi/hermes/.*\.cpp\$@-Wno-nontrivial-memcall
 build --host_per_file_copt=external/valdi~.*/valdi/src/valdi/hermes/.*\.cpp\$@-Wno-nontrivial-memcall
@@ -83,7 +84,7 @@ build:linux --sandbox_writable_path=/var/tmp
 build --disk_cache=""
 
 # common build configuration
-build --experimental_generate_json_trace_profile
+build --generate_json_trace_profile
 # enable grpc log
 build --remote_grpc_log=/tmp/snap_client_grpc.log
 build --experimental_reuse_sandbox_directories
@@ -94,3 +95,10 @@ build --valdi_js_engine=hermes
 
 # Valdi Open Source Flags
 build --define=open_source_build=true
+
+# Alternating a Valdi test target and a web/npm target trims test-only options
+# differently, so their exec tool configs collide under one output path and
+# recompile thousands of shared tool actions. Opt-in config that the `valdi`
+# CLI passes to its build/test flows so they converge; raw `bazel` keeps the
+# default. Changing test flags (e.g. --test_output) repopulates it once.
+build:stable_exec --notrim_test_configuration

@@ -20,7 +20,7 @@ export async function validationSpec(ctx) {
     15000,
   );
   const message = await page.$eval(
-    '[id="user-message"]',
+    'pierce/[id="user-message"]',
     (el) => el.textContent ?? "",
   );
   assert(

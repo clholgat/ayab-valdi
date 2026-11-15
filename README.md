@@ -38,9 +38,9 @@ See [AYAB's Knitout profile](docs/knitout-ayab-profile.md) before knitting a `.k
 
 ## Prerequisites
 
-- **Bazelisk** — installed automatically by `valdi dev_setup`, or [install manually](https://github.com/bazelbuild/bazelisk)
+- **Bazelisk** — installed automatically by `valdi dev_setup`, or [install manually](https://github.com/bazelbuild/bazelisk). The repository pins Bazel 8.2.1.
 - **Node.js 20+** — for the web dev server and E2E tests
-- **Valdi CLI** — `npm install -g @snap/valdi` ([install guide](https://github.com/Snapchat/Valdi/blob/main/docs/INSTALL.md))
+- **Valdi CLI 1.2.1** — `npm install -g @snap/valdi@1.2.1` ([install guide](https://github.com/Snapchat/Valdi/blob/main/docs/INSTALL.md))
 - **macOS only:** Xcode (for native macOS builds)
 - **Android only:** Android SDK (installed by `valdi dev_setup`)
 
@@ -67,7 +67,7 @@ ayab-valdi/
 git clone https://github.com/clholgat/ayab-valdi.git
 cd ayab-valdi
 
-npm install -g @snap/valdi
+npm install -g @snap/valdi@1.2.1
 valdi dev_setup
 valdi doctor
 ```
@@ -84,6 +84,11 @@ cd src && valdi projectsync
 **Web** (easiest for development):
 
 ```bash
+# First-class Valdi Web application bundle
+cd ayab-valdi/src
+bazel build :ayab_valdi_app_web --define disable_minify_web=true
+
+# Browser development/E2E wrapper
 cd ayab-valdi/src/web
 npm start
 # Open http://localhost:3030
