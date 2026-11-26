@@ -2,8 +2,8 @@ module(name = "ayab_valdi", version = "0.1")
 
 # Pinned upstream commits (keep in sync with .github/valdi-deps.env).
 # Update with: ./scripts/pin-valdi-deps.sh <valdi-sha> <widgets-sha>
-VALDI_REF = "e90a983749b384ba403c3bcdd40f7d0432404694"
-WIDGETS_REF = "4423acc06bddd5a3304c47cb8a1a3c9811e9e003"
+VALDI_REF = "8e8dc11baad0191441cc7fe9fdb8cfa14033d174"
+WIDGETS_REF = "9fd847be628a37f0eae9acdaadd388df3341c2cb"
 
 VALDI_URL = "https://github.com/Snapchat/Valdi/archive/{}.tar.gz".format(VALDI_REF)
 VALDI_STRIP_PREFIX = "Valdi-{}".format(VALDI_REF)
