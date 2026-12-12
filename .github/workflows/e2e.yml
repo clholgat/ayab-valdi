@@ -66,6 +66,11 @@ jobs:
 
       - name: Run Puppeteer E2E
         working-directory: src/web
+        env:
+          # The previous workflow step built this exact target. Reuse it here;
+          # ensure-ayab-web still refreshes the stable harness cache, but does
+          # not invalidate and rebuild thousands of Bazel actions a second time.
+          AYAB_WEB_ALREADY_ENSURED: "1"
         run: npm run e2e
 
       - name: Upload failure screenshots
