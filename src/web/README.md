@@ -1,96 +1,53 @@
-# AYAB Valdi Web development harness
+# AYAB Valdi web development harness
 
-Valdi's `valdi_application` now provides the first-class
-`//:ayab_valdi_app_web` application target. This directory remains the browser
-development and E2E harness for the `ayab_web` package produced by
-`valdi_exported_library`.
+The Bazel workspace exposes two web outputs:
 
-The current Valdi renderer mounts its native view tree inside an open Shadow
-DOM, and compiled `.bin`/`.protodecl` module entries are imported as byte
-assets. Keep custom webpack and browser-test changes compatible with those
-runtime contracts.
+- `//:ayab_valdi_app_web` is Valdi's standalone application bundle.
+- `//:ayab_web` is the exported package used by this development and E2E harness.
 
-## Quick Start
+The current Valdi renderer mounts its native view tree inside an open Shadow DOM. Compiled `.bin` and `.protodecl` module entries are loaded as byte assets, so custom webpack and browser-test changes must preserve those runtime contracts.
 
-From the `web` directory, simply run:
+## Development server
+
+Install the harness dependencies once, then start it:
 
 ```bash
+cd src/web
+npm ci
 npm start
-# or
-./start.sh
 ```
 
-This will automatically:
-1. Build the `ayab_web` npm package using Bazel
-2. Link the npm package
-3. Install dependencies (if needed)
-4. Link `ayab_web` in this project
-5. Start the web server
+`npm start` fetches the pinned Valdi registry, builds `//:ayab_web` with web minification disabled, refreshes the local `.ayab_web_cache`, and starts the app at <http://localhost:3030/>. Later builds are incremental.
 
-Open up `http://localhost:3030/` in a web browser once the server starts.
-
-## Manual Setup (if needed)
-
-If you prefer to do it manually:
-
-### Build the web dependencies
-
-First, build the ayab_web npm package:
+To build Valdi's standalone application bundle instead:
 
 ```bash
-cd ..
-bazel build :ayab_web
+cd src
+bazel build :ayab_valdi_app_web --define disable_minify_web=true
 ```
 
-Then link the npm package:
+## Browser E2E tests
 
 ```bash
-cd bazel-bin/ayab_web 
-npm link
+cd src/web
+npm ci
+npm run e2e
 ```
 
-### Setup and run
-
-From the `web` directory:
+The E2E runner incrementally builds `//:ayab_web`, starts an isolated server on port 3199 by default, and runs every Puppeteer spec. To run a focused subset while iterating:
 
 ```bash
-npm install
-npm link ayab_web
+E2E_ONLY=load-image,progress-stitch npm run e2e
 ```
 
-`link` has to be run after install because it modifies the `node_modules` folder.
+Failure screenshots are written to `e2e/artifacts/` and uploaded by CI.
 
-### Run the dev server
+## Build behavior and troubleshooting
 
-From the `web` directory:
+The first build compiles the Valdi toolchain and can take several minutes. Warnings emitted by upstream Valdi, Swift, ICU, or Skia sources do not by themselves mean the build failed; check Bazel's final result and the E2E summary.
+
+The webpack harness reads generated files from `.ayab_web_cache`, not directly from Bazel's symlink tree. `npm start`, `npm run build`, `npm run serve`, and `npm run e2e` refresh that cache automatically. To refresh it explicitly after a source change, run:
 
 ```bash
-npm run serve
+npm run ensure-ayab-web
 ```
-
-The app should hotreload when you make changes.
-
-## Troubleshooting
-
-### TypeScript TS5055 Error
-
-If you encounter a `TS5055: Cannot write file because it would overwrite input file` error, this is a known issue with the Valdi build system. Try:
-
-1. Clean the bazel cache:
-   ```bash
-   cd ..
-   bazel clean --expunge
-   ```
-
-2. Clean Valdi build artifacts:
-   ```bash
-   cd ..
-   rm -rf .valdi_build
-   ```
-
-3. Rebuild:
-   ```bash
-   bazel build :ayab_web
-   ```
-
-If the issue persists, this may be a bug in the Valdi framework version you're using. Check if there's an updated version of Valdi available or report the issue to the Valdi repository.
