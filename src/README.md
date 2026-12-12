@@ -30,7 +30,7 @@ cd web && npm start
 
 ## `ayab_valdi` app architecture
 
-`App.tsx` is the root shell (~450 lines). It owns preferences, image state, modal visibility, and wires child components. Heavy logic lives in extracted modules:
+`App.tsx` is the root application orchestrator. It owns preferences, image state, modal visibility, and wires child components. Reusable UI, session orchestration, and pure logic live in extracted modules:
 
 ```
 App
@@ -60,7 +60,9 @@ When adding features: put validation and transforms in `*Logic.ts`, session loop
 ```bash
 ../scripts/run-tests.sh                 # all module targets
 bazel test //modules/ayab_valdi:test    # single module
-cd web && npm run e2e                   # browser specs
+cd web && npm ci && npm run e2e         # all browser specs
 ```
+
+Cold Bazel builds compile the Valdi toolchain and can take several minutes. Judge success by Bazel's final result and the E2E summary, not by upstream compiler warnings.
 
 See `TDD_GAP_PLAN.md` for the full spec map and remaining gaps.

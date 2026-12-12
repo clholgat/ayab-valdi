@@ -40,7 +40,7 @@ See [AYAB's Knitout profile](docs/knitout-ayab-profile.md) before knitting a `.k
 
 - **Bazelisk** — installed automatically by `valdi dev_setup`, or [install manually](https://github.com/bazelbuild/bazelisk). The repository pins Bazel 8.2.1.
 - **Node.js 20+** — for the web dev server and E2E tests
-- **Valdi CLI 1.2.1** — `npm install -g @snap/valdi@1.2.1` ([install guide](https://github.com/Snapchat/Valdi/blob/main/docs/INSTALL.md))
+- **Valdi CLI built from source** — use the same Valdi revision pinned in [`.github/valdi-deps.env`](.github/valdi-deps.env), as shown below
 - **macOS only:** Xcode (for native macOS builds)
 - **Android only:** Android SDK (installed by `valdi dev_setup`)
 
@@ -61,22 +61,28 @@ ayab-valdi/
 
 ## Quick start
 
-### 1. Clone and install the Valdi toolchain
+### 1. Clone and install the pinned Valdi toolchain
 
 ```bash
 git clone https://github.com/clholgat/ayab-valdi.git
-cd ayab-valdi
+git clone https://github.com/Snapchat/Valdi.git
 
-npm install -g @snap/valdi@1.2.1
+VALDI_REF="$(sed -n 's/^VALDI_REF=//p' ayab-valdi/.github/valdi-deps.env)"
+git -C Valdi checkout "$VALDI_REF"
+(cd Valdi/npm_modules/cli && npm run cli:install)
+
+cd ayab-valdi
 valdi dev_setup
 valdi doctor
 ```
+
+The CLI package's printed semantic version may lag the source tree. The checked-out Git commit is the authoritative version for this project.
 
 ### 2. Fetch the Bazel registry and sync
 
 ```bash
 ./scripts/ensure-valdi-registry.sh
-cd src && valdi projectsync
+(cd src && valdi projectsync)
 ```
 
 ### 3. Run
@@ -85,11 +91,11 @@ cd src && valdi projectsync
 
 ```bash
 # First-class Valdi Web application bundle
-cd ayab-valdi/src
+cd src
 bazel build :ayab_valdi_app_web --define disable_minify_web=true
 
 # Browser development/E2E wrapper
-cd ayab-valdi/src/web
+cd web
 npm start
 # Open http://localhost:3030
 ```
@@ -97,21 +103,21 @@ npm start
 **macOS native:**
 
 ```bash
-cd ayab-valdi/src
+cd src
 valdi install macos
 ```
 
 **Android:**
 
 ```bash
-cd ayab-valdi/src
+cd src
 valdi install android
 ```
 
 **Hot reload** (after a native install):
 
 ```bash
-cd ayab-valdi/src
+cd src
 valdi hotreload
 ```
 
@@ -120,7 +126,7 @@ valdi hotreload
 All commands run from the `src/` directory (the Bazel workspace root).
 
 ```bash
-cd ayab-valdi/src
+cd src
 
 # All module unit tests
 bazel test //modules/serial:test \
@@ -147,9 +153,11 @@ npm run e2e
 
 CI runs these automatically on push and pull request.
 
+The first build compiles the Valdi toolchain and can take several minutes. Compiler warnings from upstream Valdi dependencies are expected; the Bazel result and the final E2E summary determine whether the run passed.
+
 ### Valdi version pinning
 
-Pinned SHAs live in [`.github/valdi-deps.env`](.github/valdi-deps.env) and [`src/MODULE.bazel`](src/MODULE.bazel). Local changes not yet upstream live in [`src/patches/`](src/patches/). After bumping pins, re-check patches apply, then run `./scripts/pin-valdi-deps.sh <valdi-sha> <widgets-sha>`. See [CONTRIBUTING.md](CONTRIBUTING.md#upgrading-valdi-dependencies).
+Pinned SHAs live in [`.github/valdi-deps.env`](.github/valdi-deps.env) and [`src/MODULE.bazel`](src/MODULE.bazel). Local changes not yet upstream live in [`src/patches/`](src/patches/). After bumping pins, re-check patches apply, run `./scripts/pin-valdi-deps.sh <valdi-sha> <widgets-sha>`, and rebuild the CLI from that Valdi checkout. See [CONTRIBUTING.md](CONTRIBUTING.md#upgrading-valdi-dependencies).
 
 ## Project structure
 

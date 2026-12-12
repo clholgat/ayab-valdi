@@ -12,13 +12,17 @@ Thank you for your interest in contributing! This project is an experimental por
 
 ```bash
 git clone https://github.com/clholgat/ayab-valdi.git
-cd ayab-valdi
+git clone https://github.com/Snapchat/Valdi.git
 
-npm install -g @snap/valdi@1.2.1
+VALDI_REF="$(sed -n 's/^VALDI_REF=//p' ayab-valdi/.github/valdi-deps.env)"
+git -C Valdi checkout "$VALDI_REF"
+(cd Valdi/npm_modules/cli && npm run cli:install)
+
+cd ayab-valdi
 valdi dev_setup
 
 ./scripts/ensure-valdi-registry.sh
-cd src && valdi projectsync
+(cd src && valdi projectsync)
 ```
 
 All Bazel commands run from the `src/` directory.
@@ -31,19 +35,8 @@ cd src
 # Single module
 bazel test //modules/serial:test --test_output=errors
 
-# All modules (same as CI)
-bazel test //modules/serial:test \
-  //modules/state_machine:test \
-  //modules/ayab_valdi:test \
-  //modules/preview:test \
-  //modules/app_settings:test \
-  //modules/image_settings:test \
-  //modules/process_image:test \
-  //modules/constants:test \
-  --test_output=errors
-
-# Or use the helper script from the repo root:
-# ../scripts/run-tests.sh
+# All modules (same target list as CI)
+../scripts/run-tests.sh
 
 # Web E2E
 cd web && npm ci && npm run e2e
@@ -145,11 +138,13 @@ To upgrade:
    ./scripts/pin-valdi-deps.sh <valdi-sha> <widgets-sha>
    ```
    Or omit SHAs to resolve latest `main` from GitHub.
-4. Sync and test:
+4. Rebuild the CLI from the same Valdi checkout, then sync and test:
    ```bash
-   cd src && valdi projectsync
+   (cd ../Valdi && git checkout <valdi-sha>)
+   (cd ../Valdi/npm_modules/cli && npm run cli:install)
+   (cd src && valdi projectsync)
    ./scripts/run-tests.sh
-   cd src/web && npm run e2e
+   (cd src/web && npm run e2e)
    ```
 5. Commit `.github/valdi-deps.env`, `src/MODULE.bazel`, and any patch updates together.
 
