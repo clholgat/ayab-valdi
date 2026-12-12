@@ -3,6 +3,7 @@ import {
   clickByA11yId,
   waitForAppReady,
   waitForA11yId,
+  waitForText,
 } from "../helpers/selectors.mjs";
 
 export async function smokeSpec(ctx) {
@@ -12,6 +13,24 @@ export async function smokeSpec(ctx) {
   await waitForA11yId(page, "knit-button");
   await waitForA11yId(page, "preview-empty-state");
   await waitForA11yId(page, "preview-browse-samples");
+  await waitForText(page, "Open pattern");
+
+  const pageText = await page.evaluate(() => {
+    const roots = [document];
+    const text = [];
+    while (roots.length > 0) {
+      const root = roots.pop();
+      text.push(root.textContent ?? "");
+      for (const element of root.querySelectorAll("*")) {
+        if (element.shadowRoot) roots.push(element.shadowRoot);
+      }
+    }
+    return text.join("\n");
+  });
+  assert(
+    !pageText.includes("Open job"),
+    "The main preview should not render the job file dialog",
+  );
 
   const settingsText = await page.$eval(
     'pierce/[id="settings-button"]',
