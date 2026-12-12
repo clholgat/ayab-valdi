@@ -15,10 +15,7 @@ import {
 } from "constants/src/SidebarStyles";
 import { Status } from "state_machine/src/Status";
 import { KnitProgressRow, KnitProgressRowViewModel } from "./KnitProgressRow";
-import {
-  formatRowDetail,
-  formatCompletedRowDetail,
-} from "./ProgressRowDetail";
+import { formatRowDetail } from "./ProgressRowDetail";
 
 export interface ProgressAndStatusViewModel {
   status: Status | undefined;
@@ -26,13 +23,14 @@ export interface ProgressAndStatusViewModel {
   statusVersion?: number;
 }
 
-interface RowSnapshot extends KnitProgressRowViewModel {
+export interface ProgressRowSnapshot extends KnitProgressRowViewModel {
   currentRow: number;
+  lineNumber: number;
 }
 
 interface State {
-  completedRow?: RowSnapshot;
-  lastSnapshot?: RowSnapshot;
+  completedRow?: ProgressRowSnapshot;
+  lastSnapshot?: ProgressRowSnapshot;
   lastTick: number;
   selectionLabel: string;
   selectedColumn: number | null;
@@ -94,9 +92,10 @@ function snapshotFromStatus(
   status: Status,
   title: string,
   detail: string,
-): RowSnapshot {
+): ProgressRowSnapshot {
   return {
     currentRow: status.currentRow,
+    lineNumber: status.lineNumber,
     title,
     detail,
     memo: rowMemoLabel(status),
@@ -106,6 +105,33 @@ function snapshotFromStatus(
     machineWidth: resolveMachineWidth(status),
     color: status.color,
     altColor: status.altColor,
+  };
+}
+
+/** A new selected pass pushes the prior top row into the completed row. */
+export function hasProgressRowAdvanced(
+  previous: ProgressRowSnapshot,
+  next: ProgressRowSnapshot,
+): boolean {
+  return (
+    next.currentRow !== previous.currentRow ||
+    next.lineNumber !== previous.lineNumber
+  );
+}
+
+/**
+ * Moves the exact previously displayed status into the completed row.
+ *
+ * AYAB's progress table retains the previous status object when it inserts a
+ * new top row. In particular, the arrow belongs to that previous status; it
+ * must not be reconstructed from the incoming row's direction.
+ */
+export function completeProgressRow(
+  previous: ProgressRowSnapshot,
+): ProgressRowSnapshot {
+  return {
+    ...previous,
+    title: `Row ${previous.currentRow}`,
   };
 }
 
@@ -178,13 +204,9 @@ export class ProgressAndStatus extends StatefulComponent<
         ? rgbIntToHex(status.color)
         : undefined;
 
-    if (prev && snap.currentRow !== prev.currentRow) {
+    if (prev && hasProgressRowAdvanced(prev, snap)) {
       this.setState({
-        completedRow: {
-          ...prev,
-          title: `Row ${prev.currentRow}`,
-          detail: formatCompletedRowDetail(status),
-        },
+        completedRow: completeProgressRow(prev),
         lastSnapshot: snap,
         lastTick: tick,
         rowSummary,

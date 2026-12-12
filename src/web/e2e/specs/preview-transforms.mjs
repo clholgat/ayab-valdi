@@ -4,6 +4,7 @@ import {
   textByA11yId,
   waitForAppReady,
   waitForA11yId,
+  waitForA11yText,
   loadDemoPattern,
 } from "../helpers/selectors.mjs";
 
@@ -26,22 +27,16 @@ export async function previewTransformsSpec(ctx) {
   assert(initial.width > 0 && initial.height > 0, "Preview should have non-zero size");
 
   await clickByA11yId(page, "preview-flip-h");
-  await page.waitForFunction(
-    (expected) => {
-      const el = document.querySelector('[id="preview-dimensions"]');
-      return (el?.textContent ?? "").trim() === expected;
-    },
-    {},
+  await waitForA11yText(
+    page,
+    "preview-dimensions",
     `${initial.width}x${initial.height}`,
   );
 
   await clickByA11yId(page, "preview-rotate");
-  await page.waitForFunction(
-    (expected) => {
-      const el = document.querySelector('[id="preview-dimensions"]');
-      return (el?.textContent ?? "").trim() === expected;
-    },
-    {},
+  await waitForA11yText(
+    page,
+    "preview-dimensions",
     `${initial.height}x${initial.width}`,
   );
 
@@ -59,22 +54,16 @@ export async function previewTransformsSpec(ctx) {
   );
 
   await clickByA11yId(page, "preview-repeat-h-increment");
-  await page.waitForFunction(
-    (expected) => {
-      const el = document.querySelector('[id="preview-dimensions"]');
-      return (el?.textContent ?? "").trim() === expected;
-    },
-    {},
+  await waitForA11yText(
+    page,
+    "preview-dimensions",
     `${afterInvert.width * 2}x${afterInvert.height}`,
   );
 
   await clickByA11yId(page, "preview-repeat-v-increment");
-  await page.waitForFunction(
-    (expected) => {
-      const el = document.querySelector('[id="preview-dimensions"]');
-      return (el?.textContent ?? "").trim() === expected;
-    },
-    {},
+  await waitForA11yText(
+    page,
+    "preview-dimensions",
     `${afterInvert.width * 2}x${afterInvert.height * 2}`,
   );
 }

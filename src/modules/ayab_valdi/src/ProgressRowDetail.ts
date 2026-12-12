@@ -16,8 +16,3 @@ export function formatRowDetail(
   if (d) parts.push(d);
   return parts.join(" ");
 }
-
-/** Completed row was knit on the pass before the current carriage direction. */
-export function formatCompletedRowDetail(status: Status): string {
-  return formatRowDetail(status, Direction.reverse(status.carriageDirection));
-}

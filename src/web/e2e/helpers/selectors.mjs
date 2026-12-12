@@ -1,15 +1,34 @@
-/** Valdi accessibilityId → DOM id on web (see WebValdiLayout). */
+/**
+ * Valdi accessibilityId → DOM id on web.
+ *
+ * Current Valdi Web renders into an open shadow root, so Puppeteer's `pierce`
+ * query handler is required for every selector that targets Valdi-owned DOM.
+ */
 function sel(id) {
-  return `[id="${id}"]`;
+  return `pierce/[id="${id}"]`;
 }
 
 export async function waitForAppReady(page, timeoutMs = 90000) {
   await waitForA11yId(page, "app-root", timeoutMs);
   await dismissFirstRunOverlays(page);
   await page.waitForFunction(
-    () =>
-      document.querySelector('[id="preview-empty-state"]') != null ||
-      document.querySelector('[id="preview-dimensions"]') != null,
+    () => {
+      const queryDeep = (root, selector) => {
+        const match = root.querySelector(selector);
+        if (match) return match;
+        for (const element of root.querySelectorAll("*")) {
+          if (element.shadowRoot) {
+            const nestedMatch = queryDeep(element.shadowRoot, selector);
+            if (nestedMatch) return nestedMatch;
+          }
+        }
+        return null;
+      };
+      return (
+        queryDeep(document, '[id="preview-empty-state"]') != null ||
+        queryDeep(document, '[id="preview-dimensions"]') != null
+      );
+    },
     { timeout: timeoutMs, polling: WAIT_POLL_MS },
   );
 }
@@ -18,6 +37,8 @@ export async function waitForAppReady(page, timeoutMs = 90000) {
 export async function loadDemoPattern(page, timeoutMs = 60000) {
   await clickByA11yId(page, "preview-browse-samples");
   await waitForA11yId(page, "preview-samples-modal", timeoutMs);
+  await clickByA11yId(page, "preview-samples-folder-featured");
+  await waitForA11yId(page, "preview-samples-back", timeoutMs);
   await clickByA11yId(page, "preview-sample-triangles");
   await waitForA11yId(page, "preview-dimensions", timeoutMs);
   await waitForKnitEnabled(page, timeoutMs);
@@ -51,7 +72,26 @@ export async function dismissFirstRunOverlays(page, timeoutMs = 8000) {
 }
 
 export async function waitForA11yId(page, id, timeoutMs = 30000) {
-  await page.waitForSelector(sel(id), { timeout: timeoutMs });
+  // Puppeteer's pierce query handler can miss elements inserted after a
+  // Valdi rerender. Polling the open shadow roots is reliable for dynamic UI.
+  await page.waitForFunction(
+    (a11yId) => {
+      const queryDeep = (root) => {
+        const match = root.querySelector(`[id="${a11yId}"]`);
+        if (match) return match;
+        for (const element of root.querySelectorAll("*")) {
+          if (element.shadowRoot) {
+            const nestedMatch = queryDeep(element.shadowRoot);
+            if (nestedMatch) return nestedMatch;
+          }
+        }
+        return null;
+      };
+      return queryDeep(document) != null;
+    },
+    { timeout: timeoutMs, polling: WAIT_POLL_MS },
+    id,
+  );
 }
 
 export async function textByA11yId(page, id) {
@@ -90,7 +130,19 @@ const WAIT_POLL_MS = 100;
 
 export async function waitForText(page, text, timeoutMs = 30000) {
   await page.waitForFunction(
-    (needle) => document.body.innerText.includes(needle),
+    (needle) => {
+      const roots = [document];
+      while (roots.length > 0) {
+        const root = roots.pop();
+        if ((root.textContent ?? "").includes(needle)) {
+          return true;
+        }
+        for (const element of root.querySelectorAll("*")) {
+          if (element.shadowRoot) roots.push(element.shadowRoot);
+        }
+      }
+      return false;
+    },
     { timeout: timeoutMs, polling: WAIT_POLL_MS },
     text,
   );
@@ -99,7 +151,18 @@ export async function waitForText(page, text, timeoutMs = 30000) {
 export async function waitForA11yText(page, id, text, timeoutMs = 30000) {
   await page.waitForFunction(
     (a11yId, needle) => {
-      const el = document.querySelector(`[id="${a11yId}"]`);
+      const queryDeep = (root) => {
+        const match = root.querySelector(`[id="${a11yId}"]`);
+        if (match) return match;
+        for (const element of root.querySelectorAll("*")) {
+          if (element.shadowRoot) {
+            const nestedMatch = queryDeep(element.shadowRoot);
+            if (nestedMatch) return nestedMatch;
+          }
+        }
+        return null;
+      };
+      const el = queryDeep(document);
       return el != null && (el.textContent ?? "").includes(needle);
     },
     { timeout: timeoutMs, polling: WAIT_POLL_MS },
@@ -135,7 +198,18 @@ export async function setInputByA11yId(page, id, value) {
 export async function waitForKnitEnabled(page, timeoutMs = 90000) {
   await page.waitForFunction(
     () => {
-      const el = document.querySelector('[id="knit-button"]');
+      const queryDeep = (root) => {
+        const match = root.querySelector('[id="knit-button"]');
+        if (match) return match;
+        for (const element of root.querySelectorAll("*")) {
+          if (element.shadowRoot) {
+            const nestedMatch = queryDeep(element.shadowRoot);
+            if (nestedMatch) return nestedMatch;
+          }
+        }
+        return null;
+      };
+      const el = queryDeep(document);
       if (!el) {
         return false;
       }
@@ -153,7 +227,18 @@ export async function waitForKnitEnabled(page, timeoutMs = 90000) {
 export async function waitForKnitDisabled(page, timeoutMs = 30000) {
   await page.waitForFunction(
     () => {
-      const el = document.querySelector('[id="knit-button"]');
+      const queryDeep = (root) => {
+        const match = root.querySelector('[id="knit-button"]');
+        if (match) return match;
+        for (const element of root.querySelectorAll("*")) {
+          if (element.shadowRoot) {
+            const nestedMatch = queryDeep(element.shadowRoot);
+            if (nestedMatch) return nestedMatch;
+          }
+        }
+        return null;
+      };
+      const el = queryDeep(document);
       if (!el) {
         return false;
       }
@@ -171,4 +256,19 @@ export async function waitForKnitDisabled(page, timeoutMs = 30000) {
 export async function reloadApp(page, url) {
   await page.goto(url, { waitUntil: "networkidle0", timeout: 120000 });
   await waitForA11yId(page, "app-root", 60000);
+}
+
+export async function renderedPageText(page) {
+  return page.evaluate(() => {
+    const roots = [document];
+    const text = [];
+    while (roots.length > 0) {
+      const root = roots.pop();
+      text.push(root.textContent ?? "");
+      for (const element of root.querySelectorAll("*")) {
+        if (element.shadowRoot) roots.push(element.shadowRoot);
+      }
+    }
+    return text.join("\n");
+  });
 }

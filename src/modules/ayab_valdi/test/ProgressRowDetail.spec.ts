@@ -1,12 +1,9 @@
 import "jasmine/src/jasmine";
 import { Status, Carriage, Direction } from "state_machine/src/Status";
-import {
-  formatRowDetail,
-  formatCompletedRowDetail,
-} from "ayab_valdi/src/ProgressRowDetail";
+import { formatRowDetail } from "ayab_valdi/src/ProgressRowDetail";
 
 describe("ProgressRowDetail", () => {
-  it("shows opposite direction arrows for current vs completed row", () => {
+  it("formats the status direction arrow", () => {
     const status = new Status();
     status.carriageType = Carriage.Knit;
     status.carriageDirection = Direction.Right;
@@ -14,8 +11,9 @@ describe("ProgressRowDetail", () => {
     status.passesPerRow = 1;
 
     expect(formatRowDetail(status)).toContain("→");
-    expect(formatCompletedRowDetail(status)).toContain("←");
-    expect(formatRowDetail(status)).not.toEqual(formatCompletedRowDetail(status));
+
+    status.carriageDirection = Direction.Left;
+    expect(formatRowDetail(status)).toContain("←");
   });
 
   it("includes pass and color symbols in row detail", () => {

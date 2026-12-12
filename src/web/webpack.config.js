@@ -74,7 +74,9 @@ module.exports = {
       // BEGIN REQUIRED FOR VALDI WEB
       // (url-loader is deprecated in webpack 5; asset modules work too, but keeping as-is if you need)
       { test: /\.(png|woff|woff2|eot|ttf|svg)$/, loader: "url-loader", options: { limit: false } },
-      { test: /\.protodecl$/, type: 'asset/resource' },
+      // Valdi main imports module entries directly. They must evaluate to raw
+      // Uint8Array values so getModuleFileEntryAsBytes remains byte-exact.
+      { test: /\.(bin|protodecl)$/i, type: 'asset/bytes' },
       {
         test: /\.tsx?$/,
         loader: 'ts-loader',

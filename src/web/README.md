@@ -1,6 +1,14 @@
-# ayab_web web server
+# AYAB Valdi Web development harness
 
-This is a minimal web server for running the ayab_web npm package built by valdi_exported_library.
+Valdi's `valdi_application` now provides the first-class
+`//:ayab_valdi_app_web` application target. This directory remains the browser
+development and E2E harness for the `ayab_web` package produced by
+`valdi_exported_library`.
+
+The current Valdi renderer mounts its native view tree inside an open Shadow
+DOM, and compiled `.bin`/`.protodecl` module entries are imported as byte
+assets. Keep custom webpack and browser-test changes compatible with those
+runtime contracts.
 
 ## Quick Start
 

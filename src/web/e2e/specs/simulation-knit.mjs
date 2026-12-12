@@ -17,7 +17,7 @@ export async function simulationKnitSpec(ctx) {
   await clickByA11yId(page, "cancel-button");
   await waitForAppReady(page);
   const knitLabel = await page.$eval(
-    '[id="knit-button"]',
+    'pierce/[id="knit-button"]',
     (el) => el.textContent ?? "",
   );
   assert(knitLabel.includes("Knit"), "Knit button should return to idle label");

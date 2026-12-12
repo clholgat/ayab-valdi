@@ -844,15 +844,12 @@ export class Preview extends StatefulComponent<PreviewViewModel, State> {
                 font={BUTTON_FONT_SMALL}
               />
             </layout>
-            <layout style={styles.filePickerRow}>
-              <label style={styles.openPatternLabel} value="Open job" />
-              <layout style={styles.filePickerWrap}>
-                <FilePicker
-                  accept=".machine-job.json,.json,.k,.knitout,application/json,text/plain"
-                  readContent={Device.isWeb()}
-                  onSelect={this.handleExecutableJobSelect}
-                />
-              </layout>
+            <layout style={styles.hiddenJobPicker}>
+              <FilePicker
+                accept=".machine-job.json,.json,.k,.knitout,application/json,text/plain"
+                readContent={Device.isWeb()}
+                onSelect={this.handleExecutableJobSelect}
+              />
             </layout>
             {this.renderKnitoutInspection()}
             {this.renderMachineJobInspection()}
@@ -880,7 +877,7 @@ export class Preview extends StatefulComponent<PreviewViewModel, State> {
               <view accessibilityId="preview-empty-state">
                 <label
                   style={styles.emptyStateMessage}
-                  value="Open a pattern to preview stitches and knit."
+                  value="Open a pattern or choose a sample to preview stitches and knit."
                 />
               </view>
             </layout>
@@ -1254,6 +1251,13 @@ const styles = {
     alignItems: "center",
     flexShrink: 0,
     marginTop: 8,
+  }),
+  hiddenJobPicker: new Style<Layout>({
+    position: "absolute",
+    left: -10000,
+    top: -10000,
+    width: 1,
+    height: 1,
   }),
   filePickerWrap: new Style<Layout>({
     flexGrow: 1,
