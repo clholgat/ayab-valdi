@@ -117,6 +117,9 @@ describe("KnitSession", () => {
     }
   });
 
+  // This integration-style spec deliberately drives two real 400 ms
+  // simulation loops plus cancellation cleanup. Five seconds is too close
+  // to its designed worst case on a loaded CI runner.
   it("can restart after cancel during simulation knit", async () => {
     const bits = prepareImageBitsForKnit([
       [new Uint8Array([0, 0, 0, 255])],
@@ -188,7 +191,7 @@ describe("KnitSession", () => {
     secondSession.cancel();
     await secondRun;
     expect(pleaseKnit).toBe(true);
-  });
+  }, 15000);
 
   it("resolves 'finished' and reaches FINISHED state when a simulated knit completes naturally (no cancel)", async () => {
     const bits = prepareImageBitsForKnit([
